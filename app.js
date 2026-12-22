@@ -1,7 +1,7 @@
 "use strict";
 /* Track Caixa: tudo fica no localStorage deste aparelho, nada sai daqui sozinho. */
 const CHAVE = "caixa_da_turma";
-const VERSAO = "3";
+const VERSAO = "4";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
