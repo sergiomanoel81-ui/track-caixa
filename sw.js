@@ -1,5 +1,5 @@
-const CACHE = "caixa-da-turma-v2";
-const CORE = ["./", "index.html", "styles.css?v=2", "app.js?v=2", "manifest.webmanifest",
+const CACHE = "caixa-da-turma-v3";
+const CORE = ["./", "index.html", "styles.css?v=3", "app.js?v=3", "manifest.webmanifest", "pronto.json",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 
 self.addEventListener("install", (e) => {

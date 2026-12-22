@@ -1,7 +1,7 @@
 "use strict";
 /* Track Caixa: tudo fica no localStorage deste aparelho, nada sai daqui sozinho. */
 const CHAVE = "caixa_da_turma";
-const VERSAO = "2";
+const VERSAO = "3";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -149,6 +149,8 @@ function telaInicio() {
   <label class="check" id="passado" hidden><input type="checkbox" name="passado" checked><span>Os meses que já passaram estão todos pagos</span></label>
   <p class="erro" role="alert" hidden></p>
   <div class="acoes"><button class="forte cheio">Criar caixa</button><button type="button" class="cheio" data-a="importar">Restaurar um backup</button></div>
+  <label>Recebeu o link de um caixa pronto?<span class="suave">Cole o link inteiro aqui.</span><input name="link" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <div class="acoes"><button type="button" class="cheio" data-a="abrirLink">Abrir caixa pronto</button></div>
   <p class="suave secao">Os dados ficam só neste aparelho.</p></form>`;
 }
 function lerValor(s) {
@@ -382,6 +384,7 @@ const acoes = {
   tirar: (d) => { lerRascunho(); rascunho.pessoas.splice(+d.i, 1); folhaAjustes(); },
   incluir: () => { lerRascunho(); rascunho.pessoas.push({ id: novoId(), nome: "" }); folhaAjustes(); [...document.querySelectorAll(".pessoa input")].pop().focus(); },
   exportar: () => { baixar(new Blob([JSON.stringify(caixa, null, 2)], { type: "application/json" }), `backup-caixa-${hojeISO()}.json`); avisar("Backup baixado"); },
+  abrirLink: () => abrirPronto($("#inicio").link.value.trim()),
   importar: () => $("#arquivo").click(),
   apagar: () => {
     if (!confirm(`Apagar "${caixa.nome}" e todos os pagamentos deste aparelho? Sem backup, não dá pra recuperar.`)) return;
@@ -404,5 +407,31 @@ document.addEventListener("input", (e) => {
 $("#arquivo").addEventListener("change", (e) => { const a = e.target.files[0]; e.target.value = ""; if (a) importar(a); });
 // Vira o mês ou o prazo com o app aberto em segundo plano.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && caixa && !$("#folha").open) desenhar(); });
-desenhar();
+/* ---------- caixa pronto ----------
+   O pronto.json fica cifrado no site; a chave vem depois do # no link, parte que o navegador não envia pra servidor. */
+const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function abrirPronto(link) {
+  const chave = (/(?:#abrir=|^)([\w-]{43})$/.exec(link) || [])[1];
+  if (!chave) return avisar("Esse link está incompleto. Copie ele inteiro de novo.");
+  let res;
+  try { res = await fetch("pronto.json"); if (!res.ok) throw 0; } catch { return avisar("Não consegui baixar o caixa. Confira a internet e tente de novo."); }
+  let d = null;
+  try {
+    const { iv, dados } = await res.json();
+    const k = await crypto.subtle.importKey("raw", bytes(chave), "AES-GCM", false, ["decrypt"]);
+    d = validar(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(iv) }, k, bytes(dados)))));
+  } catch { /* chave errada: cai no aviso abaixo */ }
+  if (!d) return avisar("Esse link não abre este caixa. Peça o link de novo.");
+  if (caixa) return; // nunca passa por cima de um caixa que já está em uso
+  caixa = d; if (salvar()) navigator.storage?.persist?.();
+  aba = "mes"; mesVisto = null; desenhar(); scrollTo(0, 0);
+}
+function peloEndereco() {
+  if (!location.hash.startsWith("#abrir=")) return;
+  // No iPhone o app da tela inicial tem dados separados: sem o manifesto ele guarda este endereço, com a chave.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $("link[rel=manifest]")?.remove();
+  if (!caixa) abrirPronto(location.hash);
+}
+addEventListener("hashchange", peloEndereco);
+desenhar(); peloEndereco();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
