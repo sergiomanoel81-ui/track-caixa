@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#14503C">
+<meta name="description" content="Controle do caixa entre amigos: quem pega no mês, prazo, quem pagou e quem deve.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caixa">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css?v=1">
+<title>Caixa da turma</title>
+</head>
+<body>
+<header id="topo"></header>
+<main id="tela"></main>
+<dialog id="folha" aria-label="Opções"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<input type="file" id="arquivo" accept="application/json,.json" hidden>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
