@@ -1,4 +1,4 @@
-# Caixa da turma
+# Track Caixa
 
 App web (PWA) pra administrar o caixa entre amigos: cada mês uma pessoa pega o montante, na ordem do sorteio.
 

@@ -1,6 +1,6 @@
 {
-  "name": "Caixa da turma",
-  "short_name": "Caixa",
+  "name": "Track Caixa",
+  "short_name": "Track Caixa",
   "description": "Quem pega no mês, prazo, quem pagou e quem deve no caixa entre amigos.",
   "start_url": "./",
   "scope": "./",

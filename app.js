@@ -1,7 +1,7 @@
 "use strict";
-/* Caixa da turma: tudo fica no localStorage deste aparelho, nada sai daqui sozinho. */
+/* Track Caixa: tudo fica no localStorage deste aparelho, nada sai daqui sozinho. */
 const CHAVE = "caixa_da_turma";
-const VERSAO = "1";
+const VERSAO = "2";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,7 +30,7 @@ function validar(d) {
     const [id, mes] = k.split("|");
     if (ids.has(id) && /^\d+$/.test(mes) && +mes < pessoas.length) pagos[id + "|" + +mes] = /^\d{4}-\d\d-\d\d$/.test(v) ? v : "";
   }
-  return { v: 1, nome: String(d.nome || "").trim().slice(0, 40) || "Caixa da turma", valor, dia, inicio: d.inicio, pessoas, pagos };
+  return { v: 1, nome: String(d.nome || "").trim().slice(0, 40) || "Track Caixa", valor, dia, inicio: d.inicio, pessoas, pagos };
 }
 function carregar() {
   try { return validar(JSON.parse(localStorage.getItem(CHAVE))); } catch { return null; }
@@ -120,7 +120,7 @@ function telaMes() {
 }
 
 function celula(p, k) {
-  const c = indiceHoje();
+  const c = mesAtual();
   if (quemPega(k).id === p.id) return `<span class="vez">pega</span>`;
   const [cls, txt, diz] = pagou(p, k) ? ["c-ok", "✓", "pago"] : atrasado(k) ? ["c-atraso", "✕", "atrasado"] : k <= c ? ["c-falta", "falta", "falta pagar"] : ["c-nada", "·", "ainda não venceu"];
   return `<button class="${cls}" data-a="alternar" data-p="${p.id}" data-k="${k}" aria-label="${esc(p.nome)}, ${nomeMes(k)}: ${diz}">${txt}</button>`;
@@ -140,7 +140,7 @@ function telaCaderno() {
 function telaInicio() {
   const d = new Date();
   $("#tela").innerHTML = `<form id="inicio" novalidate><h1>Montar o caixa</h1><p class="suave">Leva um minuto. Dá pra mudar tudo depois em Ajustes.</p>
-  <label>Nome do caixa<input name="nome" maxlength="40" placeholder="Caixa da turma"></label>
+  <label>Nome do caixa<input name="nome" maxlength="40" placeholder="Track Caixa"></label>
   <div class="dupla"><label>Valor por mês<input name="valor" inputmode="decimal" placeholder="300"></label>
   <label>Dia do vencimento<input name="dia" inputmode="numeric" placeholder="28"></label></div>
   <label>Primeiro mês do caixa<input name="inicio" type="month" value="${d.getFullYear()}-${dois(d.getMonth() + 1)}"></label>
@@ -177,7 +177,7 @@ function criar(f) {
   const valor = lerValor(f.valor.value), dia = Number(f.dia.value || NaN), inicio = f.inicio.value;
   const erro = conferir(valor, dia, inicio, nomes);
   if (erro) return mostrarErro(f, erro);
-  caixa = { v: 1, nome: f.nome.value.trim() || "Caixa da turma", valor, dia, inicio, pessoas: nomes.map((nome) => ({ id: novoId(), nome })), pagos: {} };
+  caixa = { v: 1, nome: f.nome.value.trim() || "Track Caixa", valor, dia, inicio, pessoas: nomes.map((nome) => ({ id: novoId(), nome })), pagos: {} };
   if (f.passado.checked) {
     const ate = Math.min(indiceHoje(), total());
     for (let k = 0; k < ate; k++) for (const p of caixa.pessoas) if (quemPega(k).id !== p.id) caixa.pagos[p.id + "|" + k] = "";
@@ -322,7 +322,7 @@ function imagemMes(k) {
   return cv;
 }
 function imagemCaderno() {
-  const n = total(), c = indiceHoje(), nomeW = 260, cel = Math.max(110, Math.floor(740 / n)), W = 80 + nomeW + cel * n, lin = 66, y0 = 210;
+  const n = total(), c = mesAtual(), nomeW = 260, cel = Math.max(110, Math.floor(740 / n)), W = 80 + nomeW + cel * n, lin = 66, y0 = 210;
   const H = y0 + 110 + lin * n + 110, { cv, g, t, cx } = pincel(W, H);
   g.fillStyle = "#14503C"; g.fillRect(0, 0, W, 170);
   t(caixa.nome, 48, 80, 50, "#fff", { peso: 700, max: W - 96 });
